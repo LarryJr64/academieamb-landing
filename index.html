@@ -655,7 +655,7 @@ $$('[data-cta]').forEach(function(a){a.addEventListener('click',function(e){
 
 /* ============ UTM → Calendly ============ */
 function getUtm(){
-  // Origine de la visite : UTM de l'URL, gardées 60 jours si elle revient plus tard ; sinon le site = Meta Ads (seule source de trafic payant)
+  // Origine de la visite : UTM de l'URL (pub Meta…), gardées 60 jours si elle revient plus tard ; sans pub = « Site »
   var p=new URLSearchParams(location.search), o={}, K=['utm_source','utm_medium','utm_campaign','utm_content','utm_term'];
   K.forEach(function(k){ if(p.get(k)) o[k]=p.get(k); });
   if(!o.utm_source && p.get('fbclid')){ o.utm_source='meta'; o.utm_medium='paid'; }
@@ -663,7 +663,7 @@ function getUtm(){
     if(o.utm_source){ localStorage.setItem('amb_utm',JSON.stringify({t:Date.now(),u:o})); }
     else { var sv=JSON.parse(localStorage.getItem('amb_utm')||'null'); if(sv&&sv.u&&Date.now()-sv.t<60*864e5) o=sv.u; }
   }catch(e){}
-  if(!o.utm_source){ o.utm_source='meta'; o.utm_medium='paid'; o.utm_campaign='site (sans UTM)'; }
+  if(!o.utm_source){ o.utm_source='Site'; o.utm_medium='organique'; }
   return o;
 }
 try{ getUtm(); }catch(e){}

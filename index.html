@@ -655,11 +655,18 @@ $$('[data-cta]').forEach(function(a){a.addEventListener('click',function(e){
 
 /* ============ UTM → Calendly ============ */
 function getUtm(){
-  var p=new URLSearchParams(location.search), o={};
-  ['utm_source','utm_medium','utm_campaign','utm_content','utm_term'].forEach(function(k){ if(p.get(k)) o[k]=p.get(k); });
-  if(!o.utm_source && p.get('fbclid')) o.utm_source='meta';
+  // Origine de la visite : UTM de l'URL, gardées 60 jours si elle revient plus tard ; sinon le site = Meta Ads (seule source de trafic payant)
+  var p=new URLSearchParams(location.search), o={}, K=['utm_source','utm_medium','utm_campaign','utm_content','utm_term'];
+  K.forEach(function(k){ if(p.get(k)) o[k]=p.get(k); });
+  if(!o.utm_source && p.get('fbclid')){ o.utm_source='meta'; o.utm_medium='paid'; }
+  try{
+    if(o.utm_source){ localStorage.setItem('amb_utm',JSON.stringify({t:Date.now(),u:o})); }
+    else { var sv=JSON.parse(localStorage.getItem('amb_utm')||'null'); if(sv&&sv.u&&Date.now()-sv.t<60*864e5) o=sv.u; }
+  }catch(e){}
+  if(!o.utm_source){ o.utm_source='meta'; o.utm_medium='paid'; o.utm_campaign='site (sans UTM)'; }
   return o;
 }
+try{ getUtm(); }catch(e){}
 function e164(t){var d=String(t||'').replace(/[^\d+]/g,'');if(d.indexOf('+')===0)return d;d=d.replace(/\D/g,'');if(d.indexOf('00')===0)return '+'+d.slice(2);if(d.length===10&&d.charAt(0)==='0')return '+33'+d.slice(1);return d}
 
 /* ============ Formulaire de qualification ============ */
@@ -731,7 +738,7 @@ function e164(t){var d=String(t||'').replace(/[^\d+]/g,'');if(d.indexOf('+')===0
       Calendly.initInlineWidget({
         url: CFG.CALENDLY_URL+'?'+q,
         parentElement: $('#cal'),
-        utm:{ utmSource:u.utm_source, utmMedium:u.utm_medium, utmCampaign:u.utm_campaign, utmContent:u.utm_content, utmTerm:u.utm_term }
+        utm:(function(){ var m={utmSource:u.utm_source, utmMedium:u.utm_medium, utmCampaign:u.utm_campaign, utmContent:u.utm_content, utmTerm:u.utm_term}; Object.keys(m).forEach(function(k){ if(!m[k]) delete m[k]; }); return m; })()
       });
     };
     document.head.appendChild(s);
